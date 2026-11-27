@@ -30,8 +30,12 @@ final class GridKit implements Kit
         });
 
         // Cell to cell along a path (Pathfinder::find), `$perCell` seconds a step; `arrived` at the end.
-        Scene::macro('gridWalk', function (string $entity, Grid $grid, array $cells, float $perCell = 0.25, ?string $id = null): Scene {
+        // No path (Pathfinder::find gave null) or an empty one: nothing to walk.
+        Scene::macro('gridWalk', function (string $entity, Grid $grid, ?array $cells, float $perCell = 0.25, ?string $id = null): Scene {
             /** @var Scene $this */
+            if ($cells === null || $cells === []) {
+                return $this;
+            }
             $steps = [];
             $cells = array_values($cells);
             foreach (array_slice($cells, 1) as $k => $cell) {
@@ -48,15 +52,16 @@ final class GridKit implements Kit
             return $this->sequence($id ?? "walk-{$entity}", $steps);
         });
 
-        // A match cleared: each piece pops in turn.
-        Scene::macro('gridPop', function (array $entities, float $each = 0.04, float $scale = 0.3, string $id = 'grid-pop'): Scene {
+        // A match cleared: each piece pops in turn. Each pop its own sequence ('#'), so a second never cuts a first short.
+        Scene::macro('gridPop', function (array $entities, float $each = 0.04, float $scale = 0.3, string $id = 'grid-pop#'): Scene {
             /** @var Scene $this */
             return $this->stagger($id, [['cmd' => 'punch', 'entity' => '@each', 'scale' => $scale, 'duration' => 0.3]], entities: array_values($entities), each: $each);
         });
 
         /*
-         * Pieces dropping to their new cells (Gravity::collapse's moves, by
-         * entity), landing with a bounce.
+         * Pieces dropping to their new cells, landing with a bounce: `$moves`
+         * is entity id => its new Cell (from Gravity::collapse's moves, the
+         * game knowing which entity is on which cell).
          */
         Scene::macro('gridFall', function (Grid $grid, array $moves, float $duration = 0.35, string $ease = 'outBounce'): Scene {
             /** @var Scene $this */

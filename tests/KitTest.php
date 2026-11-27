@@ -23,15 +23,21 @@ it('gives scenes builders that drag, place, walk, pop and drop on a grid', funct
         ->gridFall($grid, ['p1' => new Cell(1, 3)])
         ->toArray();
 
-    expect($commands[0])->toBe(['cmd' => 'draggable', 'id' => 'pieces', 'models' => ['piece'], 'lift' => 0.2,
-        'snap' => ['grid' => 1.0, 'origin' => [0.0, 0.0], 'miss' => 'back']])
+    expect($commands[0])->toMatchArray(['cmd' => 'draggable', 'id' => 'pieces', 'models' => ['piece'], 'lift' => 0.2])
+        ->and($commands[0]['snap']['points'])->toHaveCount(16)->and($commands[0]['snap']['miss'])->toBe('back')
         ->and($commands[1])->toBe(['cmd' => 'entity', 'id' => 'p1', 'model' => 'piece', 'position' => [1.0, 0.0, 2.0]])
         ->and($commands[2]['cmd'])->toBe('sequence')
         ->and(array_column($commands[2]['steps'], 'at'))->toBe([0.0, 0.2, 0.4])
         ->and($commands[2]['steps'][1]['commands'][0]['to'])->toBe(['position' => [1.0, 0.0, 1.0]])
         ->and($commands[2]['steps'][2]['commands'][0])->toBe(['cmd' => 'emit', 'name' => 'kit.grid.arrived', 'data' => ['entity' => 'hero', 'cell' => [1, 1]]])
-        ->and($commands[3])->toMatchArray(['cmd' => 'stagger', 'id' => 'grid-pop', 'entities' => ['p1', 'p2']])
+        ->and($commands[3])->toMatchArray(['cmd' => 'stagger', 'id' => 'grid-pop#', 'entities' => ['p1', 'p2']])
         ->and($commands[4])->toMatchArray(['cmd' => 'tween', 'id' => 'fall-p1', 'entity' => 'p1', 'to' => ['position' => [1.0, 0.0, 3.0]], 'ease' => 'outBounce']);
+});
+
+it('walks nowhere when there is no path, rather than failing', function () {
+    $scene = (new Scene(new Game3d, 'w'))->gridWalk('hero', Grid::square(3, 3), null)->gridWalk('hero', Grid::square(3, 3), []);
+
+    expect($scene->toArray())->toBe([]);
 });
 
 it('is listed by game3d:doctor as an add-on with its kit', function () {

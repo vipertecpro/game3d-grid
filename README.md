@@ -18,7 +18,7 @@ $path = Pathfinder::find($grid, $from, $to, blocked: $walls);   // A*
 $turns = Turns::of(['red', 'blue']);
 ```
 
-The add-on's scene builders: `gridDraggable()` (snaps to cells), `gridPlace()`,
+The add-on's scene builders: `gridDraggable()` (snaps to the cells; a drop off the board goes back, and the `drag` event's `point` is a cell: `$grid->cellAt($point)`), `gridPlace()`,
 `gridWalk()` (a path, cell by cell, then the `kit.grid.arrived` event),
 `gridPop()` (pieces pop in turn) and `gridFall()` (pieces drop with a bounce).
 

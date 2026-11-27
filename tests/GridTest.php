@@ -41,11 +41,29 @@ it('counts neighbours and distance on squares and hexes', function () {
         ->and($hex->distance(new Cell(0, 0), new Cell(2, 2)))->toBe(3);
 });
 
-it('hands draggable a snap: a cell size from cell 0 for squares, the centres for hexes', function () {
-    expect(Grid::square(3, 3, 2.0, [1, 1])->snap())->toBe(['grid' => 2.0, 'origin' => [1.0, 1.0], 'miss' => 'back'])
+it('snaps a very large square grid to its cell size instead of listing every centre', function () {
+    expect(Grid::square(100, 100, 2.0, [1, 1])->snap())->toBe(['grid' => 2.0, 'origin' => [1.0, 1.0], 'miss' => 'back'])
         ->and(Grid::hex(2, 2)->snap()['points'])->toHaveCount(4);
 });
 
 it('refuses a grid it cannot make', function () {
     Grid::square(0, 3);
 })->throws(InvalidArgumentException::class);
+
+it('snaps squares to their own cell centres, so a drop off the board goes back', function () {
+    $snap = Grid::square(2, 3, 2.0, [1, 1])->snap();
+
+    expect($snap['points'])->toHaveCount(6)
+        ->and($snap['points'][0])->toBe([1.0, 0.0, 1.0])
+        ->and($snap['within'])->toBeGreaterThan(1.41)->toBeLessThan(1.5)
+        ->and($snap['miss'])->toBe('back')
+        ->and(Grid::hex(2, 2, 1.0)->snap()['within'])->toBeGreaterThan(0.577)->toBeLessThan(0.58);
+});
+
+it('turns a drop\'s point back into its cell, in either plane', function (string $plane) {
+    $grid = Grid::square(4, 3, 1.0, [0, 0], $plane);
+
+    expect($grid->cellAt(6))->toEqual(new Cell(2, 1))
+        ->and($grid->toCell($grid->snap()['points'][6]))->toEqual(new Cell(2, 1))
+        ->and($grid->cellAt(99))->toBeNull();
+})->with(['xz', 'xy']);
