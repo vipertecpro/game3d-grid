@@ -159,20 +159,33 @@ final readonly class Grid
     }
 
     /**
-     * What `draggable` snaps to: a square grid's cell size from cell (0, 0),
-     * or a hex grid's cell centres, within half a cell.
+     * What `draggable` snaps to: the grid's own cell centres, so a piece let
+     * go off the board goes back where it came from. A square's reach covers
+     * its corners (half its diagonal), a hex's its points. The drop event's
+     * `point` is a cell's place in {@see cells()}: {@see cellAt()} turns it
+     * back into the cell. A grid past 4,096 cells snaps to its cell size from
+     * cell (0, 0) instead (`cell` in the event), with no edge.
      *
      * @return array<string, mixed>
      */
     public function snap(): array
     {
-        if (! $this->isHex()) {
-            $origin = $this->plane === 'xz' ? [$this->originA, $this->originB] : [$this->originA, $this->originB];
+        if (! $this->isHex() && $this->cols * $this->rows > 4096) {
+            return ['grid' => $this->cell, 'origin' => [$this->originA, $this->originB], 'miss' => 'back'];
+        }
+        $reach = $this->isHex() ? $this->cell / sqrt(3) : $this->cell * M_SQRT1_2;
 
-            return ['grid' => $this->cell, 'origin' => $origin, 'miss' => 'back'];
+        return ['points' => array_map(fn (Cell $c): array => $this->toWorld($c), $this->cells()), 'within' => $reach + 1e-3, 'miss' => 'back'];
+    }
+
+    /** The cell a drop's `point` names (its place in {@see cells()}), or null. */
+    public function cellAt(int $point): ?Cell
+    {
+        if ($point < 0 || $point >= $this->cols * $this->rows) {
+            return null;
         }
 
-        return ['points' => array_map(fn (Cell $c): array => $this->toWorld($c), $this->cells()), 'within' => $this->cell / 2, 'miss' => 'back'];
+        return new Cell($point % $this->cols, intdiv($point, $this->cols));
     }
 
     /** @return array{int, int} an offset (odd-r) cell as cube x and z */
