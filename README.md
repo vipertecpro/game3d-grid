@@ -1,6 +1,6 @@
 # game3d-grid
 
-![Latest version](https://img.shields.io/packagist/v/vipertecpro/game3d-grid) ![Tests](https://img.shields.io/github/actions/workflow/status/vipertecpro/game3d-grid/tests.yml?branch=main&label=tests) ![PHP](https://img.shields.io/packagist/dependency-v/vipertecpro/game3d-grid/php) ![game3d](https://img.shields.io/badge/game3d-%5E2.1-informational) ![Platforms](https://img.shields.io/badge/platforms-Android-informational) ![Licence](https://img.shields.io/packagist/l/vipertecpro/game3d-grid) ![Downloads](https://img.shields.io/packagist/dt/vipertecpro/game3d-grid)
+![Latest version](https://img.shields.io/packagist/v/vipertecpro/game3d-grid) ![Tests](https://img.shields.io/badge/tests-run%20locally-lightgrey) ![PHP](https://img.shields.io/packagist/dependency-v/vipertecpro/game3d-grid/php) ![game3d](https://img.shields.io/badge/game3d-%5E2.1-informational) ![Platforms](https://img.shields.io/badge/platforms-Android-informational) ![Licence](https://img.shields.io/packagist/l/vipertecpro/game3d-grid) ![Downloads](https://img.shields.io/packagist/dt/vipertecpro/game3d-grid)
 
 An add-on for game3d, a paid plugin for NativePHP Mobile sold at https://vipertecpro.com/products/game3d-engine (Android only). This add-on is free and MIT, and needs game3d to run. It is an independent project, not made or endorsed by NativePHP.
 
@@ -38,3 +38,9 @@ composer require vipertecpro/game3d-grid
 - **Hex grids:** pointy-top, with odd rows pushed half a cell right.
 - **Gravity:** pieces fall toward the last row.
 - **Pathfinding:** costs per cell are optional. With costs, the search is Dijkstra.
+
+## Testing
+
+The tests need game3d ^2.1, which is not public, so they run where a licensed copy is
+installed: add the game3d repository as in Install, then run `composer install` and
+`vendor/bin/pest`.
