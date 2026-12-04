@@ -1,6 +1,6 @@
 {
     "name": "vipertecpro/game3d-grid",
-    "description": "Grids for game3d games: square and hex cells in world space, boards, match-3 runs and cascades, turns and A* paths.",
+    "description": "Grids for game3d games: square and hex cells in world space, boards, match-3 runs and cascades, turns and A* paths. Needs game3d for NativePHP, a paid plugin.",
     "type": "library",
     "license": "MIT",
     "authors": [
